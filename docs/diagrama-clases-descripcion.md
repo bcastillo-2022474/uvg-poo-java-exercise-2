@@ -2,101 +2,156 @@
 
 ## Descripción del Diagrama
 
-El diagrama de clases sigue el patrón **Modelo-Vista-Controlador (MVC)** con las siguientes relaciones:
+El diagrama de clases implementa el patrón **Modelo-Vista-Controlador (MVC)** con interfaz gráfica Swing.
 
-### Capa Modelo
+## Clases del Sistema
+
+### **Enumeraciones**
 ```
-┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
-│     Salon       │    │     Evento      │    │    Reserva      │    │  ListaEspera    │
-├─────────────────┤    ├─────────────────┤    ├─────────────────┤    ├─────────────────┤
-│ -numero: int    │    │ -encargado: str │    │ -evento: Evento │◆───│ -eventos: []    │
-│ -tipo: TipoSalon│    │ -nombre: string │    │ -salon: Salon   │    │ -cantidad: int  │
-│ -capacidad: int │    │ -tipo: TipoEvento│   │ -fechaReserva   │    ├─────────────────┤
-│ -costoHora: dbl │    │ -fecha: string  │    │ -costoTotal: dbl│    │ +agregarEvento()│
-│ -disponible: bol│    │ -horaInicio: str│    │ -confirmada: bol│    │ +removerEvento()│
-├─────────────────┤    │ -horaFin: string│    ├─────────────────┤    │ +obtenerSiguiente()│
-│ +constructor()  │    │ -cantidadPers:int│   │ +constructor()  │    │ +estaVacia()    │
-│ +getters/setters│    │ -depositoPagado │    │ +calcularCosto()│    │ +mostrarLista() │
-│ +esDisponible() │    ├─────────────────┤    │ +confirmar()    │    └─────────────────┘
-│ +toString()     │    │ +constructor()  │    │ +toString()     │
-└─────────────────┘    │ +getters/setters│    └─────────────────┘
-                       │ +calcularDuracion()│
-                       │ +esVIP()        │
-                       │ +toString()     │
-                       └─────────────────┘
+┌─────────────────┐    ┌─────────────────┐
+│   TipoSalon     │    │   TipoEvento    │
+├─────────────────┤    ├─────────────────┤
+│ PEQUEÑO         │    │ NORMAL          │
+│ MEDIANO         │    │ VIP             │
+│ GRANDE          │    └─────────────────┘
+│ -descripcion    │
+│ -nivel          │
+└─────────────────┘
 ```
 
-### Capa Controlador
+### **Capa Modelo**
 ```
-┌─────────────────────────────────────────────┐
-│            SistemaReservas                  │
-├─────────────────────────────────────────────┤
-│ -salones: Salon[]                          │◆──┐
-│ -reservas: Reserva[]                       │◆──┤  
-│ -listaEspera: ListaEspera                  │◆──┤
-│ -contadorReservas: int                     │   │
-├─────────────────────────────────────────────┤   │
-│ +inicializarSalones()                      │   │
-│ +procesarSolicitud(evento): boolean        │   │
-│ +asignarSalon(evento): Salon              │   │
-│ +validarReglas(evento, salon): boolean     │   │
-│ +buscarSalonDisponible(evento): Salon     │   │
-│ +liberarSalon(numeroSalon): void          │   │
-│ +generarEstadisticas(): string            │   │
-│ +procesarListaEspera(): void              │   │
-│ +getSalones(): Salon[]                    │   │
-│ +getReservas(): Reserva[]                 │   │
-└─────────────────────────────────────────────┘   │
-                    ▲                             │
-                    │ usa                         │
-                    │                             ▼
-┌─────────────────────────────────────────────┐   Composición
-│                Principal                    │   (1 a muchos)
-├─────────────────────────────────────────────┤
-│ -sistema: SistemaReservas                  │◆──┘
-│ -scanner: Scanner                          │
-├─────────────────────────────────────────────┤
-│ +main(args: String[]): void                │
-│ +mostrarMenu(): void                       │
-│ +registrarSalones(): void                  │
-│ +ingresarSolicitud(): void                 │
-│ +procesarAsignacion(): void                │
-│ +consultarDisponibilidad(): void           │
-│ +mostrarListaEspera(): void                │
-│ +mostrarEstadisticas(): void               │
-│ +salir(): void                             │
-└─────────────────────────────────────────────┘
+┌─────────────────┐    ┌─────────────────┐    ┌─────────────────┐
+│     Salon       │    │     Evento      │    │    Reserva      │
+├─────────────────┤    ├─────────────────┤    ├─────────────────┤
+│ -numero: int    │    │ -encargado      │    │ -evento ────────┼──┐
+│ -tipo ──────────┼──┐ │ -nombre         │    │ -salon ─────────┼─┐│
+│ -capacidad: int │  │ │ -tipo ──────────┼──┐ │ -fechaReserva   │ ││
+│ -costoHora      │  │ │ -fecha          │  │ │ -costoTotal     │ ││
+│ -disponible     │  │ │ -horaInicio     │  │ │ -confirmada     │ ││
+├─────────────────┤  │ │ -horaFin        │  │ ├─────────────────┤ ││
+│ +esDisponible() │  │ │ -cantidadPers   │  │ │ +calcularCosto()│ ││
+│ +toString()     │  │ │ -depositoPagado │  │ │ +confirmar()    │ ││
+└─────────────────┘  │ ├─────────────────┤  │ │ +toString()     │ ││
+                     │ │ +calcularDur()  │  │ └─────────────────┘ ││
+                     │ │ +esVIP()        │  │                     ││
+                     │ │ +toString()     │  │ ┌─────────────────┐ ││
+                     │ └─────────────────┘  │ │  ListaEspera    │ ││
+                     │                      │ ├─────────────────┤ ││
+                     │                      │ │ -eventos[] ─────┼─┘│
+                     │                      │ │ -cantidad: int  │  │
+                     │                      │ ├─────────────────┤  │
+                     │                      │ │ +agregar()      │  │
+                     │                      │ │ +remover()      │  │
+                     │                      │ │ +obtenerSig()   │  │
+                     │                      │ │ +estaVacia()    │  │
+                     │                      │ │ +mostrarLista() │  │
+                     │                      │ └─────────────────┘  │
+                     │                      └──────────────────────┘
+                     └─────────────────────────────────────────────┘
 ```
 
-### Capa Vista (Solo interacción con usuario)
+### **Capa Controlador**
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    SistemaReservas                          │
+├─────────────────────────────────────────────────────────────┤
+│ -salones: Salon[]              ◆─── Composición            │
+│ -reservas: Reserva[]           ◆─── (1 a muchos)           │
+│ -listaEspera: ListaEspera      ◆─── (1 a 1)                │
+│ -cantidadSalones: int                                       │
+│ -cantidadReservas: int                                      │
+├─────────────────────────────────────────────────────────────┤
+│ +inicializarSalones(): void                                 │
+│ +procesarSolicitud(Evento): String                         │
+│ +buscarSalonDisponible(Evento): Salon                      │
+│ +validarReglas(Evento, Salon): boolean                     │
+│ +confirmarReserva(int): boolean                            │
+│ +liberarSalon(int): void                                   │
+│ +procesarListaEspera(): void                               │
+│ +generarEstadisticas(): String                             │
+│ +agregarSalon(Salon): boolean                              │
+│ -validarReglaDePago(Evento): boolean                       │
+│ -validarReglaDeCapacidad(Evento, Salon): boolean          │
+│ -validarReglaTipoVIP(Evento, Salon): boolean              │
+│ -validarReglaDisponibilidad(Evento, Salon): boolean       │
+│ -validarReglaAnticipar(Evento): boolean                    │
+│ -hayConflictoHorario(Evento, Salon): boolean               │
+│ -horariosSeSuperponen(Evento, Evento): boolean            │
+└─────────────────────────────────────────────────────────────┘
+```
 
-## Enums Utilizados
-
-```java
-enum TipoSalon { PEQUEÑO, MEDIANO, GRANDE }
-enum TipoEvento { NORMAL, VIP }
+### **Capa Vista (Interfaz Gráfica Swing)**
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    Principal (JFrame)                      │
+├─────────────────────────────────────────────────────────────┤
+│ -sistema: SistemaReservas      ◆─── Usa (Dependencia)      │
+│ -salida: JTextArea                                          │
+├─────────────────────────────────────────────────────────────┤
+│ +main(String[]): void                                       │
+│ -inicializarUI(): void                                      │
+│ -crearBoton(String, Runnable): JButton                     │
+│ -escribir(String): void                                     │
+│ -registrarSalon(): void                                     │
+│ -ingresarSolicitud(): void                                  │
+│ -consultarDisponibilidad(): void                            │
+│ -mostrarReservas(): void                                    │
+│ -mostrarListaEspera(): void                                 │
+│ -confirmarReserva(): void                                   │
+│ -mostrarEstadisticas(): void                                │
+│ -salir(): void                                              │
+│ -input(String): String                                      │
+└─────────────────────────────────────────────────────────────┘
 ```
 
 ## Relaciones Principales
 
-1. **SistemaReservas** tiene composición con:
-   - Array de **Salon** (1 a muchos)
-   - Array de **Reserva** (1 a muchos)  
-   - **ListaEspera** (1 a 1)
+### **Composición (◆)**
+- **SistemaReservas** ◆─── **Salon[]** (1 a muchos)
+- **SistemaReservas** ◆─── **Reserva[]** (1 a muchos)
+- **SistemaReservas** ◆─── **ListaEspera** (1 a 1)
+- **Reserva** ◆─── **Evento** (1 a 1)
+- **Reserva** ◆─── **Salon** (1 a 1)
+- **ListaEspera** ◆─── **Evento[]** (1 a muchos)
+- **Principal** ◆─── **SistemaReservas** (1 a 1)
 
-2. **Reserva** tiene asociación con:
-   - **Evento** (1 a 1)
-   - **Salon** (1 a 1)
+### **Asociación**
+- **Salon** ──── **TipoSalon**
+- **Evento** ──── **TipoEvento**
 
-3. **ListaEspera** contiene:
-   - Array de **Evento** (1 a muchos)
+### **Dependencia (Creación)**
+- **SistemaReservas** ╌╌► **Salon** (create)
+- **SistemaReservas** ╌╌► **Reserva** (create)
+- **SistemaReservas** ╌╌► **ListaEspera** (create)
+- **Principal** ╌╌► **Evento** (create)
+- **Principal** ╌╌► **Salon** (create)
 
-4. **Principal** usa **SistemaReservas** (dependencia)
+## Implementación del Patrón MVC
 
-## Cumplimiento del Patrón MVC
+### **Modelo** (Datos y Lógica de Dominio)
+- `Salon`, `Evento`, `Reserva`, `ListaEspera`
+- `TipoSalon`, `TipoEvento` (Enumeraciones)
+- Contienen atributos, validaciones básicas y reglas de negocio simples
 
-- **Modelo**: `Salon`, `Evento`, `Reserva`, `ListaEspera` - Contienen datos y lógica básica
-- **Vista**: `Principal` - Única clase que interactúa con el usuario (System.out.println)
-- **Controlador**: `SistemaReservas` - Contiene lógica de negocio y coordina modelos
+### **Vista** (Interfaz de Usuario)
+- `Principal` - Interfaz gráfica Swing con JFrame
+- Única clase que maneja interacción con usuario
+- Botones, diálogos de entrada y área de texto para salida
+- **No contiene lógica de negocio**
 
-Esta arquitectura asegura separación de responsabilidades y facilita el mantenimiento del código.
+### **Controlador** (Lógica de Negocio)
+- `SistemaReservas` - Coordina todas las operaciones
+- Implementa las 5 reglas de validación
+- Gestiona arrays de objetos (salones, reservas)
+- Procesa solicitudes y maneja lista de espera
+
+## Ventajas de esta Arquitectura
+
+1. **Separación de Responsabilidades**: Cada capa tiene un propósito específico
+2. **Mantenibilidad**: Cambios en UI no afectan lógica de negocio
+3. **Reusabilidad**: Controlador puede usar diferentes interfaces
+4. **Testabilidad**: Cada capa se puede probar independientemente
+5. **Escalabilidad**: Fácil agregar nuevas funcionalidades
+
+Esta implementación cumple completamente con los requisitos del patrón MVC y las mejores prácticas de programación orientada a objetos.
